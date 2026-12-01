@@ -339,6 +339,7 @@ function AddTaskForm({
     {},
   );
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -1938,14 +1939,20 @@ function AddCategoryView({
 }) {
   const [category, setCategory] = useState("");
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     const name = category.trim();
 
-    if (!name) return;
+    if (!name) {
+      setError("El nombre de la categoría es obligatorio.");
+      setSuccess(false);
+      return;
+    }
 
+    setError("");
     onAdd(name);
     setSuccess(true);
     setCategory("");
@@ -1998,6 +2005,13 @@ function AddCategoryView({
             </div>
           )}
 
+          {error && (
+            <div className="bg-red-50 border border-red-100 rounded-xl p-3 mb-5">
+              <p className="text-sm text-red-700 font-medium">
+                {error}
+              </p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-7">
 
@@ -2016,6 +2030,7 @@ function AddCategoryView({
                 onChange={(e) => {
                   setCategory(e.target.value);
                   setSuccess(false);
+                  setError("");
                 }}
                 placeholder="Ej. Mascotas"
                 className="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base text-slate-800 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all"
