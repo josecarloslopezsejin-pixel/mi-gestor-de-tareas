@@ -1503,9 +1503,11 @@ function CalendarView({
 function CategoriesView({
   personalCategories,
   onAddCategory,
+  onDeleteCategory,
 }: {
   personalCategories: string[];
   onAddCategory: () => void;
+  onDeleteCategory: (category: string) => void;
 }) {
   return (
     <div className="w-full max-w-none space-y-6">
@@ -1583,12 +1585,21 @@ function CategoriesView({
           ) : (
             <div className="flex flex-wrap gap-3">
               {personalCategories.map((category) => (
-                <span
+                <div
                   key={category}
-                  className="px-4 py-3 rounded-xl bg-[#F7EAEA] border border-[#F0DFDF] text-[#A45F70] text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[#F7EAEA] border border-[#F0DFDF] text-[#A45F70] text-sm font-medium"
                 >
-                  {category}
-                </span>
+                  <span>{category}</span>
+
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCategory(category)}
+                    aria-label={`Eliminar categoría ${category}`}
+                    className="text-[#A45F70] hover:text-red-600 font-bold"
+                  >
+                    ×
+                  </button>
+                </div>
               ))}
             </div>
           )}
@@ -3068,6 +3079,28 @@ export default function App() {
   const addTask = (t: Task) => setTasks((prev) => [...prev, t]);
   const addCategory = (category: string) =>
     setPersonalCategories((prev) => [...prev, category]);
+  const deleteCategory = (category: string) => {
+    const categoryInUse = tasks.some(
+      (task) => task.category === category
+    );
+
+    if (categoryInUse) {
+      window.alert(
+        "No puedes eliminar esta categoría porque está asociada a una o más tareas. Primero cambia la categoría de esas tareas."
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `¿Estás seguro de que deseas eliminar la categoría "${category}"?`
+    );
+
+    if (!confirmed) return;
+
+    setPersonalCategories((prev) =>
+      prev.filter((item) => item !== category)
+    );
+  };
   const toggleTask = (id: string) =>
     setTasks((prev) =>
       prev.map((t) =>
@@ -3082,9 +3115,15 @@ export default function App() {
           : t,
       ),
     );
-  const deleteTask = (id: string) =>
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+  const deleteTask = (id: string) => {
+    const confirmed = window.confirm(
+      "¿Estás seguro de que deseas eliminar esta tarea?"
+    );
 
+    if (!confirmed) return;
+
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  };
   const navTo = (p: NavPage) => {
     setPage(p);
     setSidebarOpen(false);
@@ -3587,6 +3626,7 @@ export default function App() {
               <CategoriesView
                 personalCategories={personalCategories}
                 onAddCategory={() => navTo("add-category")}
+                onDeleteCategory={deleteCategory}
               />
             )}
 
