@@ -3007,10 +3007,33 @@ function HelpSupportView() {
 
 export default function App() {
   const [page, setPage] = useState<NavPage>("dashboard");
-  const [tasks, setTasks] = useState<Task[]>(INIT_TASKS);
+  const [tasks, setTasks] = useState<Task[]>(() => {
+    const tareasGuardadas = localStorage.getItem("tasks");
+
+    return tareasGuardadas
+      ? JSON.parse(tareasGuardadas)
+      : INIT_TASKS;
+  });
   const [personalCategories, setPersonalCategories] = useState<
     string[]
-  >([]);
+  >(() => {
+    const categoriasGuardadas = localStorage.getItem("personalCategories");
+
+    return categoriasGuardadas
+      ? JSON.parse(categoriasGuardadas)
+      : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "personalCategories",
+      JSON.stringify(personalCategories)
+    );
+  }, [personalCategories]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
