@@ -339,7 +339,7 @@ function AddTaskForm({
     {},
   );
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
+
 
   const validate = () => {
     const e: Record<string, string> = {};
